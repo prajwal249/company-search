@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@theme { --color-brand: #7d4294; }
+body { background: #fff; color: #1d2739; }
+input[type="search"]::-webkit-search-cancel-button { appearance: none; }
