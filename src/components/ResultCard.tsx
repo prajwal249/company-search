@@ -1,22 +1,68 @@
 import type { Result } from '../types'
+
 const date = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'UTC' })
-const hit = (on: boolean) => (on ? 'bg-yellow-100' : '')
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
+
+const statusClass = (status: string) => {
+  if (status === 'Active') return 'status-active'
+  if (status === 'Strike Off') return 'status-struck'
+  if (status === 'Under Liquidation') return 'status-liquidation'
+  return 'status-amalgamated'
+}
+
 export function ResultCard({ result: { company: c, reason, field } }: { result: Result }) {
   return (
-    <li className="border-b border-slate-200 py-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold min-w-0 break-words"><span className={hit(field === 'name')}>{c.name}</span></h2>
-        <span className={`rounded px-2 text-sm ${c.status === 'Active' ? 'bg-green-100 text-green-900' : 'bg-amber-100 text-amber-900'}`}>{c.status}</span>
+    <li className="result-card">
+      <div className="result-card-top">
+        <span className={`company-avatar ${statusClass(c.status)}`} aria-hidden="true">{c.name.charAt(0).toUpperCase()}</span>
+        <div className="company-title-wrap">
+          <span className="company-label">REGISTERED COMPANY</span>
+          <h3 className="company-name">
+            {field === 'name' ? <mark className="match-highlight">{c.name}</mark> : c.name}
+          </h3>
+        </div>
+        <span className={`status-badge ${statusClass(c.status)}`}>{c.status}</span>
       </div>
-      {c.oldName && <p className="text-sm text-slate-600 break-words"><span className={hit(field === 'oldName')}>Formerly: {c.oldName}</span></p>}
-      <p className="text-sm tabular-nums break-all"><span className={hit(field === 'number')}>{c.number}</span></p>
-      <dl className="mt-2 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
-        {[['State', c.state], ['Incorporated', date.format(new Date(c.incorporated))], ['Paid-up capital', rupees.format(c.capital)]].map(([k, v]) => (
-          <div key={k}><dt className="text-slate-500">{k}</dt><dd>{v}</dd></div>
-        ))}
+
+      <div className="company-number-row">
+        <span className="metadata-label">CIN</span>
+        <span className="company-number">
+          {field === 'number' ? <mark className="match-highlight">{c.number}</mark> : c.number}
+        </span>
+      </div>
+
+      {c.oldName && (
+        <p className="former-name">
+          <span>Former name</span>
+          {field === 'oldName' ? <mark className="match-highlight">{c.oldName}</mark> : c.oldName}
+        </p>
+      )}
+
+      <dl className="company-details">
+        <div>
+          <dt>State</dt>
+          <dd>{c.state}</dd>
+        </div>
+        <div>
+          <dt>Incorporated</dt>
+          <dd>{date.format(new Date(c.incorporated))}</dd>
+        </div>
+        <div>
+          <dt>Paid-up capital</dt>
+          <dd>{rupees.format(c.capital)}</dd>
+        </div>
       </dl>
-      {reason && <p className="mt-2 text-sm text-brand">Matched: {reason}</p>}
+
+      {reason && (
+        <div className="match-note">
+          <span className="match-note-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none">
+              <path d="m3.3 8.2 3 3 6.4-6.4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+          Matched: {reason}
+        </div>
+      )}
     </li>
   )
 }
